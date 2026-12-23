@@ -150,7 +150,7 @@ await check('offline: after the first visit the NPC06 clip plays from the offlin
  await page.goto(origin+'/manifest.webmanifest');await page.evaluate(r=>{localStorage.clear();localStorage.setItem('404_active_v2',JSON.stringify(r));localStorage.setItem('404_last_mode','"daily"')},run);
  await page.goto(origin);await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
  const cached=await page.evaluate(async()=>{const keys=await caches.keys(),c=await caches.open(keys.find(k=>k.startsWith('room404-')));return {name:keys.find(k=>k.startsWith('room404-')),clip:!!(await c.match('./assets/clips/NPC06_v10r5/clip.json')),pages:(await c.keys()).filter(r=>/clips\/NPC06_v10r5\/.*\.webp$/.test(r.url)).length,side:(await c.keys()).filter(r=>/clips\/side\//.test(r.url)).length}});
- assert.equal(cached.name,'room404-v0.19.0');assert.ok(cached.clip);assert.equal(cached.pages,clip.pages.length);assert.equal(cached.side,4);
+ assert.equal(cached.name,'room404-v1.0.0');assert.ok(cached.clip);assert.equal(cached.pages,clip.pages.length);assert.equal(cached.side,4);
  try{await context.setOffline(true);await page.reload();await page.waitForFunction(()=>!document.getElementById('startStory').disabled);await page.locator('#resume').click();
   assert.equal(await portrait(page,'actor'),'seq:NPC06_v10r5');await page.waitForFunction(()=>document.getElementById('portrait').dataset.state==='idle',null,{timeout:20000});
   assert.equal(await page.locator('#progress').innerText(),'02 / 08','resumed at the saved case');assert.equal((await saved(page)).history.length,1,'earlier decision kept');

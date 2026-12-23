@@ -1,10 +1,11 @@
+import {setupExtras,markEndings} from './nightwatch.js';
 import {mountReplay,shiftedTime,sceneTime,LOCATIONS,lookFor,LIVE_MODES} from './replay.js';
 import {VERSION,TOOLS,TIMES,newRun,decideRun,advance,totals,ending,validRun,hash,ENDING_IDS,timesOf,kstDate,reportRun,reportedAt} from './engine.js';
 import {mountStage} from './stage.js';
 import {figureFor,prefetchClip} from './figures.js';
 import * as ST from './story.js';
 import {playDialogue,stopVoice,soundOn,setSoundOn,voiceAvailable,primeVoice} from './voice.js';
-import {ring,doorOpen,doorShut,primeSound} from './sfx.js';
+import {ring,doorOpen,doorShut,primeSound,roomTone} from './sfx.js';
 // Phones only allow sound and speech that start inside a tap: wake both up in the tap itself, then play later.
 function primeAudio(){try{primeSound();primeVoice()}catch{}}
 const TOOL_NAMES={CCTV:'CCTV 보기',명부:'주민·방문 기록',통화:'집에 전화하기',재확인:'한 번 더 확인'};
@@ -38,9 +39,9 @@ function mountCutscene(se,lost){clearCutscene();const box=$('result').querySelec
  if(!se){cap.textContent='';dots.innerHTML='';lines.innerHTML='';setPoster(box,lost?'ending-404':'ending-dawn',lost?null:'12-ending-dawn');box.onclick=null;return}
  const shots=se.cutscene,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let i=-1;
  lines.innerHTML=se.dialogue.map(d=>`<li><b>${escapeHTML(d.speaker)}</b>${escapeHTML(d.text)}</li>`).join('');
- const show=n=>{i=Math.min(n,shots.length-1);const sh=shots[i],last=i===shots.length-1;const poster=last&&lost?'ending-404':shotPoster(sh.setting);setPoster(box,poster,poster==='ending-dawn'?'12-ending-dawn':null);activateMedia();cap.textContent=sh.caption;dots.innerHTML=shots.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('');box.dataset.shot=sh.shot;clearCutscene();if(!last&&!reduce)cutTimer=setTimeout(()=>show(i+1),sh.duration_sec*1000)};
- box.onclick=()=>show(i+1);cap.onclick=()=>show(i+1);show(0)}
-function show(screen){if(screen!=='game'&&leaving){leaving=null;lockGame(false)}if(screen!=='investigation'){clearReplay();stopVoice()}if(screen!=='result')clearCutscene();if(screen!=='archive')closeDoc();['home','game','investigation','feedback','result','nightIntro','archive'].forEach(id=>$(id).hidden=id!==screen);activateMedia();window.scrollTo(0,0)}
+ const show=n=>{i=Math.min(n,shots.length-1);const sh=shots[i],last=i===shots.length-1;const poster=last&&lost?'ending-404':sh.background?'bg:'+sh.background:shotPoster(sh.setting);setPoster(box,poster,poster==='ending-dawn'?'12-ending-dawn':null);activateMedia();cap.textContent=sh.caption;dots.innerHTML=shots.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('');box.dataset.shot=sh.shot;clearCutscene();if(!last&&!reduce)cutTimer=setTimeout(()=>show(i+1),sh.duration_sec*1000)};
+ box.onclick=cap.onclick=()=>show((i+1)%shots.length);show(0)}
+function show(screen){roomTone(screen,run?.mode==='story'?story?.night||1:1);if(screen!=='game'&&leaving){leaving=null;lockGame(false)}if(screen!=='investigation'){clearReplay();stopVoice()}if(screen!=='result')clearCutscene();if(screen!=='archive')closeDoc();['home','game','investigation','feedback','result','nightIntro','archive'].forEach(id=>$(id).hidden=id!==screen);activateMedia();window.scrollTo(0,0)}
 // Photo backdrops with an optional looping video. Videos get a src only while their screen is visible, and never with reduced motion.
 const MEDIA='assets/v2/',reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const posterURL=p=>p.startsWith('bg:')?`assets/bg/${p.slice(3)}.webp`:`${MEDIA}${p}.webp`;
@@ -116,19 +117,24 @@ function render(){if(!run)return;const inStory=run.mode==='story'&&story&&story.
   $('next').textContent=run.index===7?'근무 결과 보기':'다음 방문객';renderStoryCard();
  }else if(inStory&&night>1){renderRecap();return
  }else{
-  const t=totals(run),end=ending(run,anomalies);$('clock').textContent='06:00';const se=storyEndings.find(e=>e.id===ENDING_IDS[end]);$('ending').textContent=resultTitle=endingTitle(end);$('ending').dataset.endingId=se?.id||'';$('summary').textContent=ENDING_NOTES[end]||'오늘 밤의 선택이 기록으로 남았어요.';mountCutscene(se,end==='404호');resultButtons({next:inStory?'2야간 근무 시작':null,again:true,share:true});$('result').dataset.ending=end==='404호'?'lost':end==='신중한 경비원'?'best':end==='오판'||end==='무고한 거부'?'bad':'plain';
+  const t=totals(run),end=ending(run,anomalies);$('clock').textContent='06:00';const se=storyEndings.find(e=>e.id===ENDING_IDS[end]);markEndings([se?.id]);$('ending').textContent=resultTitle=endingTitle(end);$('ending').dataset.endingId=se?.id||'';$('summary').textContent=ENDING_NOTES[end]||'오늘 밤의 선택이 기록으로 남았어요.';mountCutscene(se,end==='404호');resultButtons({next:inStory?'2야간 근무 시작':null,again:true,share:true});$('result').dataset.ending=end==='404호'?'lost':end==='신중한 경비원'?'best':end==='오판'||end==='무고한 거부'?'bad':'plain';
   $('stats').textContent=`8명 중 ${t.correct}명 맞힘 · 위험한 사람을 들여보냄 ${t.threats}번 · 괜찮은 사람을 돌려보냄 ${t.denials}번 · 확인한 횟수 ${t.investigations}번 · 긴급 신고 ${(run.reports||[]).length}번`;
   try{localStorage.setItem(LAST,JSON.stringify({date:run.date,mode:run.mode,ending:end,correct:t.correct,history:run.history}))}catch{$('storageNotice').hidden=false}
  }show(run.screen);
 }
 function resumeLabel(mode){if(mode==='daily')return daily.screen==='result'?'오늘의 근무 결과 보기':'오늘의 근무 이어서';const n=story.night;return {INTRO:`${n}야간 근무 시작`,SHIFT:story.run.screen==='result'?`${n}야간 결과 보기`:`이어서 근무 · ${n}야간`,RECAP:`${n}야간 결과 보기`,FINAL:'최종 증거보드 열기',ENDED:'지난 결과 보기'}[story.phase]}
 function resumeModes(){const last=storageGet(LAST_MODE),have=[story&&'story',daily&&'daily'].filter(Boolean);return have.sort((a,b)=>(b===last)-(a===last))}
-function home(){if(run?.mode==='story'&&story)save();show('home');$('clock').textContent='00:00';const modes=resumeModes();
+function home(){
+ $('galleryBtn').disabled=false;markEndings(story?.endingsUnlocked);
+ $('restore').hidden=!ST.validStory(storageGet(ST.STORY_PREV),storyData);
+ if(run?.mode==='story'&&story)save();show('home');$('clock').textContent='00:00';const modes=resumeModes();
  $('resume').hidden=!modes[0];$('resume').dataset.mode=modes[0]||'';if(modes[0])$('resume').textContent=resumeLabel(modes[0]);$('resumeOther').hidden=!modes[1];$('resumeOther').dataset.mode=modes[1]||'';if(modes[1])$('resumeOther').textContent=resumeLabel(modes[1]);
  const prev=storageGet(LAST);$('record').textContent=[prev&&typeof prev.ending==='string'?`지난 근무: ${endingTitle(prev.ending)} · ${prev.correct}/8`:'',story?`이야기: ${story.nightCompleted}야간 완료 · ${progressLine()} · 본 결말 ${story.endingsUnlocked.length}개`:''].filter(Boolean).join(' · ')}
 function resume(mode){if(mode==='story'&&story)run=story.run;else if(mode==='daily'&&daily)run=daily;else return;render()}
 // Starting a new story keeps a copy of the previous one (never lost silently).
-function start(mode){if(!ready)return;if(mode==='story'){if(story&&(story.completedScenes.length||story.nightCompleted))keep(ST.STORY_PREV,JSON.stringify(story),true);story=ST.startStory(storyData,kstDate());run=story.run}else{daily=run=newRun(mode,visitors,anomalies,undefined,pairsOf())}save();render()}
+function start(mode,confirmed=false){if(!ready)return;
+ if(!confirmed&&mode==='story'&&story&&(story.completedScenes.length||story.run.seen.length))return $('restartDialog').showModal();
+ if(mode==='story'){if(story&&(story.completedScenes.length||story.nightCompleted||story.run.seen.length))keep(ST.STORY_PREV,JSON.stringify(story),true);story=ST.startStory(storyData,kstDate());run=story.run}else{daily=run=newRun(mode,visitors,anomalies,undefined,pairsOf())}save();render()}
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function clueFor(tool){const {v,a,pack}=current();if(tool===a.channel)return pack.plain.what;if(tool==='명부')return `관리실 기록에서 ${v.name} 님의 ${v.unit}호 방문을 찾았어요. 들어와도 되는지는 그 집에 한 번 더 물어봐야 해요.`;if(tool==='통화')return `${fill(pack.call.line,v)} ${pack.call.detail}`;return `${sourceTime(-1)}에 현관으로 왔고, ${T()}에 문을 열어 달라고 했어요. ${a.channel==='명부'?'가져온 종이와 관리실 기록':'그 집에 전화한 내용'}도 확인하세요.`}
 function inspected(){return activeTool==='재확인'?run.verified:run.seen.includes(activeTool)}
@@ -177,7 +183,7 @@ function playCall(autoplay){const rec=$('toolBody').querySelector('.call-record'
  const start=(first=false)=>{rec.dataset.playing='true';(first?ring():Promise.resolve()).then(()=>playDialogue(lines,mark)).then(()=>{rec.dataset.playing='false'})};
  rec.querySelector('.call-play')?.addEventListener('click',()=>start(false));
  rec.querySelector('.call-stop')?.addEventListener('click',()=>{stopVoice();mark(-1);rec.dataset.playing='false'});
- rec.querySelector('.call-sound')?.addEventListener('click',e=>{const on=!soundOn();setSoundOn(on);e.currentTarget.textContent=on?'소리 켜짐':'소리 꺼짐';e.currentTarget.setAttribute('aria-pressed',String(on));if(!on){stopVoice();mark(-1)}});
+ rec.querySelector('.call-sound')?.addEventListener('click',e=>{const on=!soundOn();setSoundOn(on);audioLabel();e.currentTarget.textContent=on?'소리 켜짐':'소리 꺼짐';e.currentTarget.setAttribute('aria-pressed',String(on));if(!on){stopVoice();mark(-1)}});
  if(autoplay&&soundOn()&&voiceAvailable())start(true);
 }
 function renderTool(autoplay=false){
@@ -224,7 +230,7 @@ function next(){if($('next').disabled)return;if(run&&advance(run)){if(run.mode==
 const evInfo=id=>storyEvidence.evidence.find(e=>e.id===id),evTitle=id=>evInfo(id)?.title||id,slotFor=id=>storySlots.find(s=>s.scene_id===id);
 const badge=ok=>ok?'<span class="badge ok">확인됨</span>':'<span class="badge">미검증</span>';
 const progressLine=()=>`자료 ${story.evidenceAcquired.length}건 · 확인됨 ${story.evidenceVerified.length}건 · 기록 대조 ${story.puzzlesSolved.length}개`;
-function resultButtons({next=null,again=false,share=false,archive=false,back=false}){$('nextNight').hidden=!next;if(next)$('nextNight').textContent=next;$('again').hidden=!again;$('share').hidden=!share;$('openArchive').hidden=!archive;$('archiveReturn').hidden=!back;$('cutCaption').hidden=$('cutDots').hidden=$('cutLines').hidden=false}
+function resultButtons({next=null,again=false,share=false,archive=false,back=false}){$('backShelf').hidden=true;$('nextNight').hidden=!next;if(next)$('nextNight').textContent=next;$('again').hidden=!again;$('share').hidden=!share;$('openArchive').hidden=!archive;$('archiveReturn').hidden=!back;$('cutCaption').hidden=$('cutDots').hidden=$('cutLines').hidden=false}
 // After the gate decision of nights 2-5: the story contact (a different person from the gate visitor, v1.2 rule 3) brings a record.
 // Evidence only comes from the independent re-check; the handling choice is separate from the door decision.
 function renderStoryCard(){const card=$('storyCard'),e=escapeHTML,night=run.night||1;
@@ -234,6 +240,7 @@ function renderStoryCard(){const card=$('storyCard'),e=escapeHTML,night=run.nigh
  $('contactLabel').textContent=`${slot.time} · ${storyFlow.contact_label} · ${slot.story_contact}`;$('contactLine').textContent=`“${slot.story_contact_arrival}”`;
  $('contactCheck').textContent=`경비원: “${checked?slot.story_contact_recheck:slot.story_contact_check}”`;$('contactRecheck').hidden=checked;
  $('contactResult').innerHTML=checked?`<p><b>알게 된 것</b> ${e(slot.story_clue)}</p><ul class="ev-got">${slot.story_ev_candidates.map(id=>`<li>${badge(story.evidenceVerified.includes(id))} ${e(id)} ${e(evTitle(id))}${story.evidenceFrom[id]!==scene?' · 다른 기록과 같은 자료라 확인됐어요':''}</li>`).join('')}</ul>`:'<p class="small">독립 자료를 대조해야 자료를 받을 수 있어요. 그냥 넘어가도 근무가 끝난 뒤 기록 보관함에서 복구할 수 있어요.</p>';
+ $('context').hidden=!opts;$('context').textContent=storyFlow.contexts[scene]||'';
  $('contactChoices').innerHTML=opts?`<p class="eyebrow">이 기록을 어떻게 처리할까요?</p>${opts.map(o=>`<button type="button" data-choice="${e(o.value)}" aria-pressed="${chosen===o.value}"${chosen?' disabled':''}>${e(o.label)}</button>`).join('')}`:'';
  $('next').disabled=!!opts&&!chosen;$('choiceNeeded').hidden=!(opts&&!chosen)}
 function renderIntro(){const n=story.night,f=storyFlow.nights[n];$('clock').textContent='00:00';$('introNight').textContent=`${n}야간 · 00:00—06:00`;$('introTitle').textContent=f.title;$('introText').textContent=f.intro;$('introStatus').textContent=`지금까지 ${progressLine()}`;setPoster($('nightIntro').querySelector('.scene-media'),'bg:'+sceneLayout.usage.night_intro[n]);$('introArchive').hidden=!ST.archiveOpen(story);show('nightIntro')}
@@ -243,7 +250,7 @@ function renderRecap(){const n=run.night,t=totals(run),newEv=story.evidenceAcqui
  const all=story.accessHistory.reduce((a,h)=>({nights:a.nights+1,correct:a.correct+h.correct,threats:a.threats+h.threats,denials:a.denials+h.denials,reports:a.reports+(h.reports||0)}),{nights:0,correct:0,threats:0,denials:0,reports:0});
  $('stats').textContent=`오늘 밤: 8명 중 ${t.correct}명 맞힘 · 위험한 사람을 들여보냄 ${t.threats}번 · 괜찮은 사람을 돌려보냄 ${t.denials}번 · 긴급 신고 ${(run.reports||[]).length}번 / ${all.nights}밤 누적: ${all.nights*8}명 중 ${all.correct}명 맞힘 · 위험 ${all.threats}번 · 돌려보냄 ${all.denials}번 · 긴급 신고 ${all.reports}번 · 지금까지 ${progressLine()}`;
  resultButtons({next:n<5?`${n+1}야간 근무 시작`:'최종 증거보드 열기',archive:true});$('cutCaption').hidden=$('cutDots').hidden=$('cutLines').hidden=true;show('result')}
-function renderEndingView(id,{archive=false}={}){const se=storyEndings.find(e=>e.id===id);$('clock').textContent='06:00';$('ending').textContent=resultTitle=se?.title||id;$('ending').dataset.endingId=id;$('summary').textContent=se?.ending_text||'';
+function renderEndingView(id,{archive=false}={}){markEndings([id]);const se=storyEndings.find(e=>e.id===id);$('clock').textContent='06:00';$('ending').textContent=resultTitle=se?.title||id;$('ending').dataset.endingId=id;$('summary').textContent=se?.ending_text||'';
  mountCutscene(se,id==='E05');$('result').dataset.ending=id==='E30'?'best':se?.type==='위험·실수'?'bad':'plain';
  $('stats').textContent=archive?`정리한 기록: ${story.selectedArchiveScene} · 근무 진행은 그대로 남아 있어요.`:`${story.nightCompleted}야간 근무 완료 · ${progressLine()}`;
  resultButtons({share:true,back:archive});show('result')}
@@ -259,7 +266,7 @@ function evidenceTab(){const e=escapeHTML,have=storyEvidence.evidence.filter(x=>
 function puzzlesTab(){const e=escapeHTML,list=storyEvidence.puzzles.filter(p=>p.night<=Math.max(2,story.nightCompleted));
  return list.map(p=>{const solved=story.puzzlesSolved.includes(p.id),ready=ST.puzzleReady(story,storyData,p.id);let inner;
   if(solved)inner=`<p><span class="badge ok">풀림</span> 이 기록 대조에서 알게 된 것</p><ul>${p.outputs.map(o=>`<li>${e(o)}</li>`).join('')}</ul>`;
-  else if(ready){const opts=p.inputs.map(i=>`<option value="${i}">${i} ${e(evTitle(i))} · ${e(evInfo(i).era)}</option>`).join('');inner=`<p>${e(p.prompt)}</p>${[1,2,3].map(k=>`<label class="order-pick">${k}번째 <select data-order="${p.id}"><option value="">고르기</option>${opts}</select></label>`).join('')}<button type="button" class="primary" data-solve="${p.id}">이 순서로 맞춰 보기</button>`}
+  else if(ready){const opts=p.inputs.map(i=>`<option value="${i}">${i} ${e(evTitle(i))} · ${e(evInfo(i).era)}</option>`).join('');inner=`<p>${e(p.prompt)}</p>${[1,2,3].map(k=>`<label class="order-pick">${e(p.labels?.[k-1]||k+"번째")} <select data-order="${p.id}"><option value="">고르기</option>${opts}</select></label>`).join('')}<button type="button" class="primary" data-solve="${p.id}">${p.labels?"연결 확인하기":"이 순서로 맞춰 보기"}</button>`}
   else{const need=p.inputs.filter(i=>!story.evidenceVerified.includes(i)).length,req=p.requires.filter(r=>!story.puzzlesSolved.includes(r)).length;inner=`<p class="small">필요한 자료 ${p.inputs.length}건 중 확인된 자료 ${p.inputs.length-need}건${req?` · 먼저 풀어야 할 기록 대조 ${req}개`:''}</p>`}
   return `<section class="puzzle" data-puzzle="${p.id}"><h3>${p.id} ${e(p.title)}</h3>${inner}</section>`}).join('')||'<p>아직 열린 기록 대조가 없어요.</p>'}
 function recordsTab(){const e=escapeHTML,rows=storySlots.filter(s=>s.night>=2&&s.night<=story.nightCompleted);if(!rows.length)return '<p>2야간 근무를 마치면 이곳에서 기록을 정리할 수 있어요.</p>';const sel=story.selectedArchiveScene;
@@ -272,7 +279,7 @@ function finalTab(){const e=escapeHTML,st=ST.submitStatus(story,storyGates);
  ${st.ok?'':`<div class="hint-list" role="status"><p><b>제출하려면 아직 필요한 것</b></p><ul>${st.hints.map(h=>`<li>${e(h)}</li>`).join('')}</ul><div class="actions"><button type="button" data-goto="evidence">자료 확인하러 가기</button><button type="button" data-goto="puzzles">기록 대조 풀러 가기</button><button type="button" data-goto="records">놓친 자료 복구</button></div></div>`}`}
 function archiveClick(ev){const b=ev.target.closest('button');if(!b||!story)return;const d=b.dataset;let msg='';
  if(d.verify){const x=evInfo(d.verify),pair=x.crosscheck.filter(c=>story.evidenceAcquired.includes(c));if(ST.verifyEvidence(story,storyData,d.verify))msg=`${d.verify} ${x.title}을(를) ${pair.join('·')}와 대조해 확인했어요.`}
- else if(d.solve){const order=[...$('archiveBody').querySelectorAll(`[data-order="${d.solve}"]`)].map(x=>x.value),r=ST.solvePuzzle(story,storyData,d.solve,order);msg=r.ok?`${d.solve}를 풀었어요.`:r.reason==='order'?'순서가 맞지 않아요. 자료에 적힌 날짜를 다시 확인해 보세요.':'아직 풀 수 없어요.'}
+ else if(d.solve){const order=[...$('archiveBody').querySelectorAll(`[data-order="${d.solve}"]`)].map(x=>x.value),r=ST.solvePuzzle(story,storyData,d.solve,order);msg=r.ok?`${d.solve}를 풀었어요.`:r.reason==='order'?d.solve==='PZ05'?'문서의 역할이 달라요. 결의와 지시, 회수 요청을 구별하세요.':'순서가 맞지 않아요. 자료에 적힌 날짜를 다시 확인해 보세요.':'아직 풀 수 없어요.'}
  else if(d.select){ST.selectArchiveScene(story,d.select);archiveHints=null}
  else if(d.recover){const got=ST.independentCheck(story,storyData,d.recover,{recovery:true});if(got)msg=`자료를 복구했어요${got.acquired.length?' — '+got.acquired.map(evTitle).join(', '):''}${got.verified.length?' · 확인됨 '+got.verified.join(', '):''}.`}
  else if(d.finish){ST.selectArchiveScene(story,d.finish);const r=ST.confirmArchive(story,storyGates);save();if(r.ending){renderEndingView(r.ending,{archive:true});return}archiveHints={scene:d.finish,hints:r.hints}}
@@ -286,8 +293,14 @@ function archiveClick(ev){const b=ev.target.closest('button');if(!b||!story)retu
 // an image), zoomable with buttons, + / - / 0 keys and a two-finger pinch. Opening a document does not verify it.
 let docScale=1,docOpener=null,pinch=null;
 function openDoc(id,opener){const x=evInfo(id);if(!x||!story?.evidenceAcquired.includes(id))return;const e=escapeHTML,ok=story.evidenceVerified.includes(id),bg=sceneLayout.usage.evidence_backdrop?.[id],found=!bg&&sceneLayout.usage.evidence_found_at?.[id],info=sceneLayout.backgrounds[bg||found];
- $('docTitle').textContent=`${x.id} ${x.title}`;$('docMeta').textContent=`${x.era} · ${x.source_doc||x.source} · 옮겨 적은 본문이에요(원본 문서 사진이 아니에요)`;
- $('docBody').innerHTML=x.body?.length?x.body.map(l=>`<p>${e(l)}</p>`).join(''):'<p class="doc-missing">이 자료는 사진이에요. 사진 원본이 아직 들어오지 않아 글로 옮긴 본문이 없어요.</p>';
+ $('docTitle').textContent=`${x.id} ${x.title}`;$('docMeta').textContent=x.era+' · '+(x.source_doc||x.source)+(x.image?'':' · 옮겨 적은 본문');
+ const lines=x.body.map(l=>'<p>'+e(l)+'</p>').join('');
+ $('docBody').innerHTML=(x.image?'<img id="photo" src="'+e(x.image)+'" alt="'+e(x.alt)+'">':'')+
+ (x.id==='EV05'?'<button id="flip" aria-pressed="false">사진 뒷면 보기</button><div id="backPhoto" hidden>'+lines+'</div>':lines);
+ if(x.id==='EV05')$('flip').onclick=()=>{
+  const back=$('backPhoto').hidden;$('backPhoto').hidden=!back;$('photo').hidden=back;
+  $('flip').textContent=back?'사진 앞면 보기':'사진 뒷면 보기';$('flip').setAttribute('aria-pressed',String(back))
+ };
  $('docState').innerHTML=`${badge(ok)} ${ok?'다른 자료와 대조해 확인한 자료예요.':'찾았지만 아직 다른 자료와 대조하지 않았어요.'}`;
  const back=$('docViewer').querySelector('.doc-backdrop');back.style.backgroundImage=info?`url(${info.file})`:'';$('docEra').hidden=!info;$('docEra').textContent=info?(found?`찾은 곳 · ${info.era}년 ${info.name}`:`${info.era}년 기록 · ${info.name}`):'';
  $('docViewer').dataset.ev=id;docOpener=opener||null;setDocScale(1);$('docViewer').hidden=false;$('docPaper').scrollTop=0;$('docClose').focus()}
@@ -346,4 +359,25 @@ $('docViewer').querySelector('.doc-backdrop').onclick=closeDoc;
 $('docPaper').addEventListener('touchstart',e=>{if(e.touches.length===2){const [a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),s:docScale}}},{passive:true});
 $('docPaper').addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const [a,b]=e.touches;setDocScale(pinch.s*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d)}},{passive:true});
 $('docPaper').addEventListener('touchend',()=>{pinch=null},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)save();activateMedia()});$('version').textContent='v0.19.0';boot();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)save();activateMedia()});$('version').textContent='v1.0.0';
+function audioLabel(){roomTone();
+ for(const btn of document.querySelectorAll('#mute,.call-sound')){
+  btn.textContent=soundOn()?'소리 켜짐':'소리 꺼짐';btn.setAttribute('aria-pressed',String(soundOn()))
+ }
+}
+$('mute').onclick=()=>{setSoundOn(!soundOn());audioLabel();if(!soundOn())stopVoice();else primeAudio()};
+audioLabel();
+$('confirm').onclick=()=>{$('restartDialog').close();start('story',true)};
+$('cancel').onclick=()=>$('restartDialog').close();
+$('restore').onclick=()=>{
+ const previous=storageGet(ST.STORY_PREV);if(!ST.validStory(previous,storyData))return;
+ if(story)keep(ST.STORY_PREV,JSON.stringify(story),true);story=previous;run=story.run;save();render()
+};
+setupExtras({getEndings:()=>storyEndings,soundOn,replay:e=>{
+ resultButtons({});$('backShelf').hidden=false;$('ending').textContent=e.title;$('ending').dataset.endingId=e.id;
+ $('clock').textContent='06:00';$('summary').textContent=e.ending_text;$('stats').textContent='보관된 결말 · 현재 근무는 유지됩니다.';
+ $('result').dataset.ending=e.id==='E05'?'lost':e.id==='E30'?'best':'plain';$('sharePreview').hidden=true;
+ mountCutscene(e,e.id==='E05');show('result')
+}});
+$('backShelf').onclick=()=>{home();$('galleryBtn').click()};
+boot();

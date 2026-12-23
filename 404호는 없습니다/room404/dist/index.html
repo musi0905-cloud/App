@@ -16,36 +16,50 @@
 </head>
 <body>
   <main id="app">
-    <header><div class="brand">404호는 없습니다 <span id="version"></span></div><div id="clock">00:00</div></header>
+    <header><div class="brand">404호는 없습니다 <span id="version"></span></div><button id="mute">소리</button><div id="clock">00:00</div></header>
     <p id="storageNotice" class="notice" role="status" hidden>진행 상황을 저장하지 못했어요. 앱을 닫으면 기록이 사라질 수 있어요.</p>
     <section id="home" class="panel">
-      <div class="camera">CAM 01 <span>● REC</span></div>
+      <div class="hero"><div class="camera">CAM 01 <span>● REC</span></div>
       <div class="door scene-media" data-poster="title-night" data-video="02-title-rain"><div class="number">404</div><div class="shadow"></div></div>
-      <p class="eyebrow">야간 경비실 · 00:00—06:00</p>
+      </div><div class="menu"><p class="eyebrow">야간 경비실 · 00:00—06:00</p>
       <h1>404호는<br>없습니다.</h1>
-      <p>당신은 야간 경비원이에요. 찾아온 사람이 누구인지 확인하고, 문을 열어 줄지 결정하세요.</p>
+      <p>명부에는 403호 다음이 405호다.<br>그런데 오늘 밤, 404호에서 전화가 왔다.</p>
       <button id="resume" class="primary full" hidden>이어서 근무</button>
       <button id="resumeOther" class="full" hidden></button>
       <div class="actions"><button id="startStory" class="primary" disabled>첫 근무 시작</button><button id="startDaily" disabled>오늘의 근무</button></div>
-      <p class="small">한 번 근무에 방문객 8명 · ‘첫 근무’부터 다섯 밤의 이야기가 이어져요 · ‘오늘의 근무’는 날마다 사람이 바뀌어요 · 광고와 추가 결제 없음</p><details class="how-to"><summary>처음이라면? 이렇게 하면 돼요</summary><ol><li>CCTV 영상을 봐요. 언제 왔는지, 몇 명인지 봐요.</li><li>관리실 기록부를 한 장씩 넘겨요. 이름과 호수가 같은지 봐요.</li><li>그 집에 전화를 걸어요. 목소리를 듣고 들어와도 되는지 물어봐요.</li><li>이상한 점이 있으면 한 번 더 확인해요.</li></ol><p>다 봤으면 ‘들여보내기’나 ‘문 열지 않기’를 고르세요.</p></details><details class="how-to" id="clipGallery"><summary>이런 장면은 한 번 더 의심해 보세요</summary><div class="clip-grid"><figure data-clip="18-duplicate-visitors"><figcaption>같은 사람이 두 번 보여요</figcaption></figure><figure data-clip="17-delayed-shadow"><figcaption>사람은 갔는데 그림자가 남아 있어요</figcaption></figure><figure data-clip="19-reflection-lag"><figcaption>거울 속 모습이 늦게 따라와요</figcaption></figure><figure data-clip="20-signal-loss"><figcaption>화면이 끊겼다가 다시 나와요</figcaption></figure><figure data-clip="21-infrared-view"><figcaption>밤 카메라라서 색이 없어요</figcaption></figure><figure data-clip="22-rain-double-image"><figcaption>빗물 때문에 겹쳐 보여요</figcaption></figure></div><p class="small">이상해 보여도 괜찮은 경우가 있어요. 꼭 기록과 전화로 한 번 더 확인하세요.</p></details>
+      <button id="tapeBtn" class="full">분실 영상</button>
+<div class="actions"><button id="galleryBtn" disabled>결말 보관함</button><button id="restore" hidden>이전 근무 복구</button></div>
+<p class="small">닷새 동안 매일 밤 8명의 출입을 판단하세요.<br>오늘의 근무는 날짜마다 다른 사건이 열립니다.</p></div><div class="extras"><details class="how-to"><summary>처음이라면? 이렇게 하면 돼요</summary><ol><li>CCTV 영상을 봐요. 언제 왔는지, 몇 명인지 봐요.</li><li>관리실 기록부를 한 장씩 넘겨요. 이름과 호수가 같은지 봐요.</li><li>그 집에 전화를 걸어요. 목소리를 듣고 들어와도 되는지 물어봐요.</li><li>이상한 점이 있으면 한 번 더 확인해요.</li></ol><p>다 봤으면 ‘들여보내기’나 ‘문 열지 않기’를 고르세요.</p></details><details class="how-to" id="clipGallery"><summary>이런 장면은 한 번 더 의심해 보세요</summary><div class="clip-grid"><figure data-clip="18-duplicate-visitors"><figcaption>같은 사람이 두 번 보여요</figcaption></figure><figure data-clip="17-delayed-shadow"><figcaption>사람은 갔는데 그림자가 남아 있어요</figcaption></figure><figure data-clip="19-reflection-lag"><figcaption>거울 속 모습이 늦게 따라와요</figcaption></figure><figure data-clip="20-signal-loss"><figcaption>화면이 끊겼다가 다시 나와요</figcaption></figure><figure data-clip="21-infrared-view"><figcaption>밤 카메라라서 색이 없어요</figcaption></figure><figure data-clip="22-rain-double-image"><figcaption>빗물 때문에 겹쳐 보여요</figcaption></figure></div><p class="small">이상해 보여도 괜찮은 경우가 있어요. 꼭 기록과 전화로 한 번 더 확인하세요.</p></details>
       <p id="record" class="small"></p>
       <button id="retry" hidden>다시 불러오기</button>
       <button id="install" hidden>앱 설치</button>
       <details class="install-help"><summary>iPhone에 설치하기</summary><p>Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기 → 추가를 선택하세요. 처음 열었을 때 아래에 ‘인터넷 없이도 할 수 있어요’가 나오면 준비가 끝난 거예요.</p></details>
-      <p id="offlineStatus" class="small" aria-live="polite">인터넷 없이 할 수 있게 준비하는 중이에요…</p>
+      <p id="offlineStatus" class="small" aria-live="polite">인터넷 없이 할 수 있게 준비하는 중이에요…</p></div>
     </section>
-    <section id="game" hidden>
+    <dialog id="tape" aria-labelledby="tapeName">
+<div class="workspace-top"><span class="eyebrow">B동  ·  전임자의 보관 테이프</span><button id="tapeClose">닫기</button></div>
+<h2 id="tapeName">10초의 공백</h2><video controls playsinline id="lost" preload="none" aria-label="두 대의 공동현관 녹화 영상"></video>
+<div class="tapeReadout" id="tapeReadout">CAM 01　04:03:10　ENTRY 017</div>
+<div class="jog"><button id="earlier">− 1초</button><output id="playhead" aria-live="off">0.0 / 10초</output><button id="later">+ 1초</button></div>
+<p class="eyebrow" id="tapeTask"></p><p id="tapePrompt"></p>
+<button id="markTape" class="primary full">현재 장면 표시</button><p role="status" id="tapeNote"></p>
+<div id="tapeVerdict" hidden><p>기술자 한 명이 지나갔다. 계수기는 017에서 019가 됐다. 화면에 없는 한 사람은 어디로 들어왔을까.</p><p class="memo">“교대자에게. 기계가 두 번 셌다고 쓰지 마세요. 어젯밤엔 두 번째 발소리도 들렸습니다.”</p></div>
+<button id="retryTape" hidden>다시 조사</button>
+<details><summary>영상 관찰 기록 읽기</summary><p>0~3초. 기술자 한 명이 다가온다. 017이 018로 바뀐다. 5~6초. 04번 카메라가 04시 04분을 가리킨다. 7초. 01번 카메라는 다시 04시 03분이다. 8초부터 빈 현관에 019가 찍힌다.</p></details></dialog>
+<dialog id="gallery" aria-labelledby="shelfTitle"><div class="workspace-top"><h2 id="shelfTitle">결말 보관함</h2><button id="galleryClose">닫기</button></div><p>찾은 결말은 새 근무를 시작해도 이 기기에 남습니다.</p><div id="shelf"></div></dialog>
+<dialog id="restartDialog"><h2>첫 밤부터 다시 시작할까요?</h2><p>지금까지의 근무는 한 번 복구할 수 있습니다. 기존 백업은 교체됩니다.</p><div class="actions"><button id="cancel" autofocus>취소</button><button id="confirm" class="primary">새 근무 시작</button></div></dialog>
+<section id="game" hidden>
       <div class="status"><span id="shiftLabel">첫 근무</span><span id="progress">01 / 08</span><span id="mistakes">틀린 판단 0</span></div>
-      <div class="camera">현관 인터폰 <span>● LIVE</span></div>
+      <div class="intercom-wrap"><div class="camera">현관 인터폰 <span>● LIVE</span></div>
       <div class="intercom"><div id="portrait" class="intercom-screen"><span class="intercom-tag">인터폰 카메라 · 공동현관</span></div><div class="speech"><p id="identity" class="eyebrow"></p><h2 id="claim"></h2></div></div>
-      <p id="routine" class="routine" aria-live="polite"></p><button id="guidedAction" class="primary full"></button><div class="tools"><button data-tool="CCTV">① CCTV 보기</button><button data-tool="명부">② 주민·방문 기록</button><button data-tool="통화">③ 집에 전화하기</button><button id="verify">④ 한 번 더 확인</button></div>
+      </div><div class="desk-wrap"><p id="routine" class="routine" aria-live="polite"></p><button id="guidedAction" class="primary full"></button><div class="tools"><button data-tool="CCTV">① CCTV 보기</button><button data-tool="명부">② 주민·방문 기록</button><button data-tool="통화">③ 집에 전화하기</button><button id="verify">④ 한 번 더 확인</button></div>
       <div id="desk" class="desk-stage"></div><p class="small desk-hint">책상 위 모니터·기록부·전화기를 눌러도 같은 확인을 할 수 있어요.</p>
       <div id="evidence" class="evidence" aria-live="polite"><strong>지금까지 알게 된 것</strong><p>위 버튼을 차례로 눌러 확인해 보세요. 얼굴만 보고 정하면 안 돼요.</p></div>
       <div class="decision"><button id="deny">문 열지 않기</button><button id="allow" class="primary">들여보내기</button></div>
       <p id="leaveNote" class="small leave-note" role="status" hidden>판단을 기록했어요. 방문객이 돌아서는 중이에요.</p><button id="skipLeave" type="button" hidden>결과 바로 보기</button>
       <div class="report-row"><button id="report" type="button" class="report">긴급 신고</button><p id="reportStatus" class="small" role="status" tabindex="-1">긴급 신고는 문을 열지 말지와 따로 기록돼요.</p></div>
       <p class="small">순서: ① CCTV 보기 ② 기록부 보기 ③ 전화 걸기 ④ 한 번 더 확인. 얼굴만 보고 정하지 마세요.</p>
-      <button id="homeButton">저장하고 처음으로</button>
+      <button id="homeButton">저장하고 처음으로</button></div>
     </section>
     <section id="investigation" hidden aria-labelledby="toolTitle">
       <div class="workspace-top"><button id="backDesk">경비실로 돌아가기</button><span id="toolStep" class="small"></span></div>
@@ -56,13 +70,13 @@
       <div class="workspace-nav"><button id="nextTool">다음 자료 확인</button><button id="finishInspect">돌아가서 결정하기</button></div>
     </section>
     <section id="feedback" class="panel" hidden><div class="scene-media banner" data-poster="guard-monitors"></div><p class="eyebrow">내 선택의 결과</p><h2 id="feedbackTitle"></h2><p id="feedbackText"></p><p id="reaction" class="reaction" hidden></p><p id="reason"></p><p id="hint" class="hint" hidden></p><p id="reportNote" class="report-note" hidden></p>
-      <section id="storyCard" class="story-card" hidden aria-labelledby="contactLabel"><div id="contactScreen" class="intercom-screen contact-screen" hidden><span class="intercom-tag">인터폰 카메라 · 기록을 들고 온 사람</span></div><p id="contactLabel" class="eyebrow"></p><div class="speech"><h3 id="contactLine"></h3></div><p id="contactCheck" class="small"></p><button id="contactRecheck" type="button">독립 자료 대조하기</button><div id="contactResult" aria-live="polite"></div><div id="contactChoices" class="choice-list"></div></section>
+      <section id="storyCard" class="story-card" hidden aria-labelledby="contactLabel"><div id="contactScreen" class="intercom-screen contact-screen" hidden><span class="intercom-tag">인터폰 카메라 · 기록을 들고 온 사람</span></div><p id="contactLabel" class="eyebrow"></p><div class="speech"><h3 id="contactLine"></h3></div><p id="contactCheck" class="small"></p><button id="contactRecheck" type="button">독립 자료 대조하기</button><div id="contactResult" aria-live="polite"></div><p id="context" class="memo" hidden></p><div id="contactChoices" class="choice-list"></div></section>
       <p id="choiceNeeded" class="small" hidden>처리 방법을 골라야 다음으로 넘어가요.</p><button id="next" class="primary">다음 방문객</button></section>
     <section id="nightIntro" class="panel" hidden><div class="scene-media banner" data-poster="guard-office"></div><p id="introNight" class="eyebrow"></p><h1 id="introTitle"></h1><p id="introText"></p><p id="introStatus" class="small"></p><button id="beginShift" class="primary full">근무 시작</button><div class="actions"><button id="introArchive">기록 보관함</button><button id="introHome">처음으로</button></div></section>
     <section id="archive" hidden aria-labelledby="archiveTitle"><div class="workspace-top"><button id="archiveBack">돌아가기</button><span id="archiveNight" class="small"></span></div><h2 id="archiveTitle" tabindex="-1">근무 기록 보관함</h2><div id="archiveTabs" class="tabs" role="tablist"><button role="tab" data-tab="evidence">자료</button><button role="tab" data-tab="puzzles">기록 대조</button><button role="tab" data-tab="records">근무 기록</button><button role="tab" data-tab="final" hidden>최종 결정</button></div><p id="archiveStatus" class="archive-status" role="status"></p><div id="archiveBody"></div></section>
     <div id="docViewer" class="doc-viewer" role="dialog" aria-modal="true" aria-labelledby="docTitle" hidden><div class="doc-backdrop"></div><p id="docEra" class="doc-era" hidden></p><div class="doc-frame"><div class="doc-top"><button id="docClose" type="button">닫기</button><div class="doc-zoom" role="group" aria-label="글자 크기"><button id="docOut" type="button" aria-label="글자 작게">가−</button><button id="docReset" type="button" aria-label="글자 크기 처음대로"><span id="docScale">100%</span></button><button id="docIn" type="button" aria-label="글자 크게">가+</button></div></div><article id="docPaper" class="doc-paper" tabindex="0"><p id="docMeta" class="doc-meta"></p><h3 id="docTitle"></h3><div id="docBody" class="doc-body"></div><p id="docState" class="small"></p></article></div></div>
     <div id="doorTransition" class="door-transition" hidden aria-hidden="true"><div class="scene-media" data-poster="door-closed"></div><p></p></div>
-    <section id="result" class="panel" hidden><div class="scene-media banner" data-poster="ending-dawn" data-video="12-ending-dawn" role="button" tabindex="0" aria-label="다음 장면"></div><p id="cutCaption" class="cut-caption"></p><div id="cutDots" class="cut-dots" aria-hidden="true"></div><p class="eyebrow">06:00 · 근무 종료</p><h1 id="ending"></h1><p id="summary"></p><ul id="cutLines" class="cut-lines"></ul><div id="stats"></div><p class="small">기록은 이 기기에 저장돼요.</p><button id="nextNight" class="primary full" hidden></button><button id="archiveReturn" class="primary full" hidden>보관함으로 돌아가기</button><div class="actions"><button id="openArchive" hidden>기록 보관함</button><button id="share" class="primary">결과 이미지 저장</button><button id="again">다시 근무</button></div><button id="resultHome">처음으로</button><p id="shareStatus" role="status"></p><div id="sharePreview" hidden><img id="shareImage" alt="내 야간근무 결과 카드"><p class="small">이미지를 길게 눌러 저장하거나 아래 링크를 누르세요.</p><a id="shareDownload" download="404-근무기록.png">이미지 다운로드</a><button id="shareClose">닫기</button></div></section>
+    <section id="result" class="panel" hidden><div class="scene-media banner" data-poster="ending-dawn" data-video="12-ending-dawn" role="button" tabindex="0" aria-label="다음 장면"></div><p id="cutCaption" class="cut-caption"></p><div id="cutDots" class="cut-dots" aria-hidden="true"></div><p class="eyebrow">06:00 · 근무 종료</p><h1 id="ending"></h1><p id="summary"></p><ul id="cutLines" class="cut-lines"></ul><div id="stats"></div><p class="small">기록은 이 기기에 저장돼요.</p><button id="nextNight" class="primary full" hidden></button><button id="archiveReturn" class="primary full" hidden>보관함으로 돌아가기</button><div class="actions"><button id="openArchive" hidden>기록 보관함</button><button id="share" class="primary">결과 이미지 저장</button><button id="again">다시 근무</button></div><button id="backShelf" hidden>결말 목록</button><button id="resultHome">처음으로</button><p id="shareStatus" role="status"></p><div id="sharePreview" hidden><img id="shareImage" alt="내 야간근무 결과 카드"><p class="small">이미지를 길게 눌러 저장하거나 아래 링크를 누르세요.</p><a id="shareDownload" download="404-근무기록.png">이미지 다운로드</a><button id="shareClose">닫기</button></div></section>
   </main>
   <footer>이 게임은 지어낸 이야기예요. 실제 출입 관리나 위급한 상황의 대처 방법을 알려 주는 것은 아니에요.</footer>
 </body>

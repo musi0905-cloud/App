@@ -1,0 +1,31 @@
+import {chromium} from 'playwright';
+import {startServer} from './static-server.mjs';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+const {server,origin}=await startServer(resolve('dist'));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--disable-gpu','--no-sandbox']});
+try{
+ const ctx=await browser.newContext({viewport:{width:360,height:790},isMobile:true,hasTouch:true});
+ const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
+ const click=id=>p.locator('#'+id).click(),read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('404_story_v3')));
+ await p.goto(origin);await p.evaluate(async()=>{await navigator.serviceWorker.ready});
+ await p.reload();await click('startStory');await click('deny');await click('next');await click('homeButton');
+ const before=await read();assert.equal(before.completedScenes.length,1);
+ await click('startStory');await click('cancel');assert.deepEqual(await read(),before);
+ await click('startStory');await click('confirm');await click('homeButton');assert.notEqual((await read()).runId,before.runId);
+ await click('restore');await click('homeButton');assert.deepEqual(await read(),before);console.log('PASS dismiss, restart and restore a live shift');
+ await ctx.setOffline(true);await p.reload();
+ await click('tapeBtn');await p.waitForFunction(()=>document.getElementById('lost').currentTime>.2);
+ await p.locator('#lost').evaluate(v=>v.pause());
+ const seek=async time=>p.locator('#lost').evaluate((v,t)=>new Promise(r=>{v.addEventListener('seeked',()=>r(),{once:true});v.currentTime=t}),time);
+ await seek(1);await click('markTape');assert.match(await p.innerText('#tapeNote'),/시계/);
+ await seek(4.1);await click('later');await p.waitForFunction(()=>!document.getElementById('lost').seeking);
+ await click('markTape');assert.match(await p.innerText('#tapeTask'),/02 \/ 02/);
+ await seek(9);assert.match(await p.innerText('#tapeReadout'),/ENTRY 019/);await click('markTape');assert.ok(await p.isVisible('#tapeVerdict'));await click('tapeClose');
+ await p.reload();await click('tapeBtn');assert.ok(await p.isVisible('#tapeVerdict'));await click('tapeClose');
+ console.log('PASS offline playback, seek, reject wrong clue, solve and restore');
+ await p.evaluate(()=>localStorage.setItem('404_collection_v1','["E01","E01","E31"]'));
+ await click('galleryBtn');assert.equal(await p.locator('#shelf button:enabled').count(),1);
+ await p.locator('#shelf button:enabled').click();await click('backShelf');await click('galleryClose');
+ assert.deepEqual(await read(),before);assert.deepEqual(errors,[]);console.log('PASS collection replay leaves story intact, zero uncaught errors');
+}finally{await browser.close();server.close()}

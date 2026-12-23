@@ -117,7 +117,7 @@ test('puzzles: wrong order is a retry, not a failure; PZ05 needs PZ01-04',()=>{
  assert.ok(S.puzzleReady(s,data,'PZ01'));assert.equal(S.solvePuzzle(s,data,'PZ01',['EV02','EV03','EV01']).reason,'order');assert.ok(S.puzzleReady(s,data,'PZ01'));
  assert.ok(S.solvePuzzle(s,data,'PZ01',['EV01','EV03','EV02']).ok);assert.equal(S.puzzleReady(s,data,'PZ05'),false);
  const ev=Object.fromEntries(data.evidence.evidence.map(e=>[e.id,e]));
- for(const p of data.evidence.puzzles){const eras=p.order.map(i=>ev[i].era);assert.deepEqual([...eras].sort(),eras,p.id+' order follows the dates shown');assert.ok(p.inputs.every(i=>ev[i].crosscheck.length>0))}
+ for(const p of data.evidence.puzzles){const eras=p.order.map(i=>ev[i].era);if(p.id==='PZ05'){assert.deepEqual(p.order,['EV16','EV15','EV17']);assert.equal(p.labels.length,3)}else assert.deepEqual([...eras].sort(),eras,p.id+' order follows the dates shown');assert.ok(p.inputs.every(i=>ev[i].crosscheck.length>0))}
 });
 
 test('save and restart keep every condition: every step serialized and reloaded through five nights to E30',()=>{

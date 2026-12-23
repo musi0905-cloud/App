@@ -22,9 +22,9 @@ test('story: each night keeps its report count next to its totals; the 30 gates 
 test('decision screen offers the report for every visitor; the procedural hint exists for the visitors whose case allows it',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.match(html,/id="report"[^>]*>긴급 신고</);
  const v036=sv.find(v=>v.id==='V036');assert.equal(v036.resolution.emergency_contact_available,true);assert.equal(v036.canonical_outcome,'deny')});
-test('evidence text layer: body lines from evidence_readable_20_v03; photo evidence without a photo has no invented text',()=>{
+test('evidence text layer: body lines from evidence_readable_20_v03; both photographs have accessible descriptions',()=>{
  for(const x of ev){assert.ok(Array.isArray(x.body),x.id);assert.ok(['PASS','REVISE','BLOCKED'].includes(x.text_status),x.id);if(x.text_status==='BLOCKED')assert.equal(x.body.length,0,x.id);else assert.ok(x.body.length>0,x.id)}
- assert.deepEqual(ev.filter(x=>x.text_status==='BLOCKED').map(x=>x.id),['EV04','EV05']);
+ assert.deepEqual(ev.filter(x=>x.text_status==='BLOCKED').map(x=>x.id),[]);for(const id of ['EV04','EV05']){const x=ev.find(e=>e.id===id);assert.ok(x.image&&x.alt&&x.body.length)}
  const ev06=ev.find(x=>x.id==='EV06');assert.match(ev06.era,/21:28/);assert.ok(ev06.body.some(l=>l.includes('21:28')),'era and transcribed text agree');
  const ev08=ev.find(x=>x.id==='EV08');assert.ok(ev08.body.some(l=>l.includes('21:28')))});
 test('no answer before its night: evidence text never states the murder, and slot evidence is only handed out after the decision',()=>{
